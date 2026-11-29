@@ -133,7 +133,7 @@ export default function VerifyPhonePage() {
         <div className="bg-[#1C202B] px-5 py-3.5 flex items-center justify-between text-white border-b border-slate-700">
           <div className="flex items-center gap-1">
             <span className="text-sm font-black tracking-tighter">
-              ticket<span className="text-[#3B73E8]">LINK</span>
+              Fair<span className="text-[#3B73E8]">Draw</span>
             </span>
           </div>
           <span className="text-[11px] text-[#E5372B] font-bold">본인확인 절차</span>

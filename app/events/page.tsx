@@ -70,7 +70,7 @@ export default function PublicEventsPage() {
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-stone-900 text-sm font-black text-white shadow-xs">
               F
             </span>
-            <span className="text-lg font-black tracking-tight text-stone-900">Fair Draw</span>
+            <span className="hidden text-lg font-black tracking-tight text-stone-900 sm:inline">Fair Draw</span>
             <span className="hidden text-xs font-medium text-stone-400 sm:inline">|</span>
             <span className="hidden text-xs font-semibold text-stone-500 sm:inline">
               선착순 매크로 없는 공정 추첨 예매
@@ -80,15 +80,17 @@ export default function PublicEventsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/teams/join"
-              className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100"
+              className="whitespace-nowrap rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 sm:px-3.5"
             >
-              초대 코드로 팀 합류
+              <span className="sm:hidden">팀 합류</span>
+              <span className="hidden sm:inline">초대 코드로 팀 합류</span>
             </Link>
             <Link
               href="/organizer/events"
-              className="rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-700 shadow-2xs transition hover:bg-stone-50"
+              className="whitespace-nowrap rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 shadow-2xs transition hover:bg-stone-50 sm:px-3.5"
             >
-              주최자 콘솔 이동 &rarr;
+              <span className="sm:hidden">주최자 콘솔</span>
+              <span className="hidden sm:inline">주최자 콘솔 이동 &rarr;</span>
             </Link>
             <AuthMenu />
           </div>
@@ -176,9 +178,11 @@ export default function PublicEventsPage() {
                       <span
                         className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold backdrop-blur-xs ${badge.className}`}
                       >
-                        {badge.label}
+                        {ev.status === 'open' && closeDate && now && new Date(closeDate).getTime() <= now
+                          ? '응모 마감'
+                          : badge.label}
                       </span>
-                      {ev.status === 'open' && closeDate && (
+                      {ev.status === 'open' && closeDate && !(now && new Date(closeDate).getTime() <= now) && (
                         <span className="rounded-md bg-stone-950/75 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur-xs">
                           {now ? timeLeft(closeDate, now) : '-'}
                         </span>

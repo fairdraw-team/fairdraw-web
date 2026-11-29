@@ -73,8 +73,6 @@ const MOCK_SEAL: SealInfo = {
   rosterHash: '3fa98e4f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c21e',
 };
 
-const NAV_MAIN = ['뮤지컬', '콘서트', '연극', '클래식·무용', '아동·가족', '전시', '축제·레저', '공연장', '링크ON'];
-const NAV_SUB = ['랭킹', '지역', '이벤트', '기획전', 'PAYCO VIP ZONE'];
 const TABS = ['상세정보', '구역 및 제비 안내', '연석 팀 안내', '공지사항'];
 const MONO = "font-['ui-monospace','SFMono-Regular','Menlo','Consolas',monospace]";
 
@@ -279,10 +277,6 @@ function EventDetailContent({
           >
             Fair<span className="font-[900]">Draw</span>
           </button>
-          <nav className="flex items-center gap-[16px] text-[20px] font-[700] leading-none">
-            <span className="text-[#111]">공연/전시</span>
-            <span className="text-[#b5b5b5]">스포츠</span>
-          </nav>
         </div>
         <label className="hidden h-[40px] w-[250px] items-center justify-between rounded-full bg-[#f3f3f3] px-[20px] text-[12px] text-[#888] min-[640px]:flex">
           <input
@@ -292,28 +286,6 @@ function EventDetailContent({
           <Search className="h-[18px] w-[18px] text-[#222]" />
         </label>
       </header>
-
-      {/* ───── 카테고리 메뉴 ───── */}
-      <nav className="border-y border-t-[#e5e5e5] border-b-[#222]">
-        <ul className="m-[0px] p-[0px] list-none mx-auto flex min-h-[44px] max-w-[1000px] flex-wrap items-center gap-x-[24px] gap-y-[4px] px-[16px] py-[8px] text-[14px] font-[700]">
-          {NAV_MAIN.map((c) => (
-            <li key={c} className="text-[#222]">
-              {c}
-            </li>
-          ))}
-          <li className="h-[12px] w-px bg-[#ccc]" aria-hidden />
-          {NAV_SUB.map((c) => (
-            <li key={c} className="relative text-[#777]">
-              {c === '기획전' && (
-                <span className="absolute -top-[22px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E5372B] px-[8px] py-[2px] text-[9px] font-[700] text-[#fff] after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-x-[3px] after:border-t-[4px] after:border-x-transparent after:border-t-[#E5372B]">
-                  추첨 응모 진행중
-                </span>
-              )}
-              {c}
-            </li>
-          ))}
-        </ul>
-      </nav>
 
       <main className="mx-auto max-w-[1000px] px-[16px] pb-[96px]">
         {/* ───── 공연 요약 ───── */}
@@ -327,10 +299,10 @@ function EventDetailContent({
             }}
           >
             <div className="absolute inset-x-[0px] top-[6%] text-center text-[#3A2A1E]">
-              <p className="m-[0px] text-[9px] tracking-[0.025em]">2026.11.06 FRI – 11.07 SAT</p>
+              <p className="m-[0px] text-[9px] tracking-[0.025em]">{formatKst(event.startAt)}</p>
               <p className="m-[0px] text-[9px]">{event.place}</p>
-              <p className="m-[0px] mt-[12px] text-[10px] font-[600] tracking-[0.3em]">2026 AUTUMN CONCERT</p>
-              <p className="m-[0px] text-[46px] font-[900] leading-none text-[#9C1B1B]">대동제</p>
+              <p className="m-[0px] mt-[12px] text-[10px] font-[600] tracking-[0.3em]">FAIR DRAW</p>
+              <p className="m-[0px] px-[12px] text-[28px] font-[900] leading-tight text-[#9C1B1B]">{event.title}</p>
             </div>
             <div className="absolute left-1/2 top-[37%] h-[14%] w-[4.5%] -translate-x-1/2 rounded-t-full bg-[#B31217]" />
             <div className="absolute left-1/2 top-[52%] h-[16%] w-[4.5%] -translate-x-1/2 bg-[linear-gradient(180deg,rgba(179,18,23,0.8),transparent)] blur-[2px]" />

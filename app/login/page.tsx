@@ -46,7 +46,7 @@ export default function LoginPage() {
         <div className="mx-auto flex h-[60px] max-w-[480px] items-center px-[16px]">
           <div className="flex items-center gap-[10px]">
             <span className="text-[26px] leading-none tracking-[-0.025em] text-[#111]">
-              ticket<span className="font-[900]">LINK</span>
+              Fair<span className="font-[900]">Draw</span>
             </span>
             <span className="text-[16px] font-[700] leading-none text-[#111]">로그인</span>
           </div>
