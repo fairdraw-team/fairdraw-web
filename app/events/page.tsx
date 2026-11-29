@@ -149,6 +149,9 @@ export default function PublicEventsPage() {
             };
             const eventDate = rawEv.startsAt ?? rawEv.eventAt ?? '';
             const closeDate = rawEv.entryClosesAt ?? rawEv.entryEndAt ?? '';
+            // 상태는 아직 open이지만 응모 마감 시각이 이미 지난 공연
+            const closedByTime =
+              ev.status === 'open' && !!closeDate && !!now && new Date(closeDate).getTime() <= now;
 
             return (
               <li
@@ -229,14 +232,20 @@ export default function PublicEventsPage() {
                         href={`/events/${ev.id}`}
                         className="block rounded-xl bg-stone-900 py-2 text-center text-xs font-bold text-white transition hover:bg-stone-800"
                       >
-                        {ev.status === 'open' ? '응모하기' : '상세 보기'}
+                        {ev.status === 'open' && !closedByTime ? '응모하기' : '상세 보기'}
                       </Link>
-                      <Link
-                        href={`/events/${ev.id}/team/new`}
-                        className="block rounded-xl border border-stone-200 bg-stone-50 py-2 text-center text-xs font-bold text-stone-700 transition hover:bg-stone-100"
-                      >
-                        팀 만들기
-                      </Link>
+                      {closedByTime ? (
+                        <span className="block rounded-xl border border-stone-200 bg-stone-100 py-2 text-center text-xs font-bold text-stone-400">
+                          응모 마감
+                        </span>
+                      ) : (
+                        <Link
+                          href={`/events/${ev.id}/team/new`}
+                          className="block rounded-xl border border-stone-200 bg-stone-50 py-2 text-center text-xs font-bold text-stone-700 transition hover:bg-stone-100"
+                        >
+                          팀 만들기
+                        </Link>
+                      )}
                     </>
                   )}
                 </div>
