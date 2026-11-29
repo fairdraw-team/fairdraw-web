@@ -742,11 +742,17 @@ function EventDetailContent() {
                           {entry.phone}
                         </td>
                         <td className="px-5 py-2.5 text-[#333D4B]">
-                          {entry.allocations && entry.allocations.length > 0
-                            ? entry.allocations
+                          {(() => {
+                            // 백엔드는 "A 3장" 같은 글자 한 줄로, mock은 배열로 내려준다
+                            const alloc: unknown = entry.allocations;
+                            if (typeof alloc === 'string') return alloc || '—';
+                            if (Array.isArray(alloc) && alloc.length > 0) {
+                              return (alloc as { sectionName?: string; sectionId?: string; ballots: number }[])
                                 .map((a) => `${a.sectionName || a.sectionId}(${a.ballots})`)
-                                .join(', ')
-                            : '—'}
+                                .join(', ');
+                            }
+                            return '—';
+                          })()}
                         </td>
                         <td className="px-5 py-2.5 text-right font-medium tabular-nums text-[#191F28]">
                           {entry.ballots}장
