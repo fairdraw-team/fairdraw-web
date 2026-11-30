@@ -4,9 +4,20 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { apiFetch } from '@/lib/api';
-import { User, Copy, Check, LogOut, ChevronLeft, ChevronRight, Shield, AlertCircle, Ticket, Users } from 'lucide-react';
+import { User, Copy, Check, LogOut, ChevronLeft, ChevronRight, Shield, AlertCircle, Ticket, Users, ClipboardList } from 'lucide-react';
 import Link from 'next/link';
-import type { MyTeam } from '@/types/api';
+import type { MyTeam, MyEntrySummary } from '@/types/api';
+import { formatKst } from '@/lib/datetime';
+
+// 공연 상태별로 내 응모 줄에 붙일 글자와, 눌렀을 때 갈 곳
+const ENTRY_STATUS_LABEL: Record<string, string> = {
+  open: '응모 완료 · 추첨 대기',
+  closed: '응모 마감 · 추첨 대기',
+  drawn: '추첨 완료 · 결과 보기',
+  paying: '결제 진행 중 · 결과 보기',
+  done: '종료 · 결과 보기',
+};
+const RESULT_READY = ['drawn', 'paying', 'done'];
 
 interface UserProfile {
   realName?: string;
@@ -33,6 +44,8 @@ export default function MyPage() {
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [teams, setTeams] = useState<MyTeam[] | null>(null);
   const [teamsError, setTeamsError] = useState<string>('');
+  const [entries, setEntries] = useState<MyEntrySummary[] | null>(null);
+  const [entriesError, setEntriesError] = useState<string>('');
 
   useEffect(() => {
     async function loadData() {
@@ -65,6 +78,13 @@ export default function MyPage() {
     apiFetch<MyTeam[]>('/api/teams/me')
       .then(setTeams)
       .catch(() => setTeamsError('내 팀 목록을 불러오지 못했습니다.'));
+  }, []);
+
+  // 내가 응모한 공연 목록 (GET /api/entries/me)
+  useEffect(() => {
+    apiFetch<MyEntrySummary[]>('/api/entries/me')
+      .then(setEntries)
+      .catch(() => setEntriesError('내 응모 내역을 불러오지 못했습니다.'));
   }, []);
 
   // 1주차 전용: 백엔드 Swagger 테스트용 토큰 복사
@@ -172,6 +192,50 @@ export default function MyPage() {
             ))}
           </dl>
         )}
+
+        {/* 내 응모 */}
+        <section className="mt-[32px]">
+          <div className="border-b border-[#222] pb-[10px]">
+            <h2 className="m-[0px] flex items-center gap-[6px] text-[14px] font-[700] text-[#111]">
+              <ClipboardList className="h-[16px] w-[16px] text-[#3B73E8]" /> 내 응모
+            </h2>
+          </div>
+
+          {entriesError ? (
+            <p className="m-[0px] py-[20px] text-center text-[12px] text-[#D3342A]">{entriesError}</p>
+          ) : entries === null ? (
+            <p className="m-[0px] py-[20px] text-center text-[12px] text-[#888]">불러오는 중...</p>
+          ) : entries.length === 0 ? (
+            <p className="m-[0px] py-[20px] text-center text-[12px] text-[#888]">아직 응모한 공연이 없습니다.</p>
+          ) : (
+            <ul className="m-[0px] list-none p-[0px]">
+              {entries.map((en) => (
+                <li key={en.entryId}>
+                  <Link
+                    href={
+                      RESULT_READY.includes(en.eventStatus)
+                        ? `/events/${en.eventId}/result`
+                        : `/events/${en.eventId}/me`
+                    }
+                    className="no-underline flex items-center justify-between border-b border-[#eee] py-[14px] text-[#222] hover:bg-[#fafafa]"
+                  >
+                    <div className="min-w-0">
+                      <p className="m-[0px] truncate text-[13px] font-[700]">{en.eventTitle}</p>
+                      <p className="m-[0px] mt-[2px] text-[12px] text-[#777]">
+                        제비 {en.allocations || `${en.totalBallots}장`} · {en.teamId ? '팀 응모' : '개인 응모'} · 공연{' '}
+                        {formatKst(en.startsAt)}
+                      </p>
+                      <p className="m-[0px] mt-[2px] text-[12px] font-[700] text-[#3B73E8]">
+                        {ENTRY_STATUS_LABEL[en.eventStatus] ?? en.eventStatus}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-[16px] w-[16px] shrink-0 text-[#999]" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         {/* 내 티켓 */}
         <section className="mt-[32px]">

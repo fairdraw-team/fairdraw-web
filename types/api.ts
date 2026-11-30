@@ -96,6 +96,20 @@ export interface MyTeam {
   maxSize: number;
 }
 
+// 마이페이지 "내 응모" 목록의 한 줄 (GET /api/entries/me)
+export interface MyEntrySummary {
+  entryId: string;
+  eventId: string;
+  eventTitle: string;
+  eventStatus: EventStatus;
+  startsAt: string;
+  entryClosesAt: string;
+  allocations: string; // "A 2, B 1" 같은 글자
+  totalBallots: number;
+  teamId: string | null;
+  createdAt: string;
+}
+
 // 2주차 & P-4: 주최자 실시간 통계 및 응모자 명단 모델 (백엔드 EntryDtos 규격)
 export interface SectionStat {
   sectionId: string;
