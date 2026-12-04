@@ -1,10 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { apiFetch } from '@/lib/api';
 import { Smartphone, ShieldCheck, CheckCircle2, User } from 'lucide-react';
+
+// 실명 등록 뒤 돌아갈 주소 (?next=/events/... 로 들어온 경우). 없으면 내 정보 화면
+function getNextPath(): string {
+  const next = new URLSearchParams(window.location.search).get('next');
+  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/me';
+}
 
 export default function VerifyPhonePage() {
   const router = useRouter();
@@ -19,6 +25,32 @@ export default function VerifyPhonePage() {
   const [realName, setRealName] = useState('');
 
   const [loading, setLoading] = useState(false);
+
+  // 이미 번호 인증을 마친 사람이 다시 들어온 경우: 번호 단계는 건너뛰고 실명만 받는다
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const phone = session?.user?.phone;
+      if (!phone || cancelled) return;
+
+      setPhoneNumber(phone.startsWith('82') ? `0${phone.slice(2)}` : phone);
+      setIsPhoneVerified(true);
+
+      // 실명까지 이미 있으면 여기 있을 이유가 없으니 원래 가려던 곳으로 보낸다
+      try {
+        const me = await apiFetch<{ realName?: string | null }>('/api/me');
+        if (!cancelled && me?.realName) router.replace(getNextPath());
+      } catch {
+        // 조회에 실패해도 실명 입력은 계속할 수 있게 둔다
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   // 010-1234-5678 -> +821012345678 변환 (E.164 포맷)
   const formatToE164 = (raw: string): string => {
@@ -117,8 +149,8 @@ export default function VerifyPhonePage() {
         body: JSON.stringify({ realName: realName.trim() }),
       });
 
-      alert('실명 등록이 완료되었습니다! 내 정보 화면으로 이동합니다.');
-      router.push('/me'); // 가이드 8번 내 정보 화면으로 이동
+      alert('실명 등록이 완료되었습니다!');
+      router.push(getNextPath()); // 원래 가려던 화면, 없으면 내 정보 화면
     } catch (err: any) {
       alert(err.message || '실명 등록에 실패했습니다.');
     } finally {

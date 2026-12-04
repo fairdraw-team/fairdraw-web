@@ -161,7 +161,19 @@ export default function MyPage() {
                 {profile?.role || 'USER'}
               </span>
             </div>
-            <p className="m-[0px] mt-[4px] text-[12px] text-[#777]">본인확인 및 계정 정보가 연동되었습니다.</p>
+            {!loading && profile && !profile.realName ? (
+              <p className="m-[0px] mt-[4px] text-[12px] text-[#777]">
+                실명이 아직 없어 응모할 수 없습니다.{' '}
+                <Link
+                  href="/verify-phone?step=name&next=/me"
+                  className="font-[700] text-[#2D8FD5] underline"
+                >
+                  실명 등록하기
+                </Link>
+              </p>
+            ) : (
+              <p className="m-[0px] mt-[4px] text-[12px] text-[#777]">본인확인 및 계정 정보가 연동되었습니다.</p>
+            )}
           </div>
         </section>
 

@@ -80,7 +80,9 @@ export async function proxy(request: NextRequest) {
   }
 
   // 규칙 ③: 이미 전화번호 인증을 마쳤는데 /verify-phone 에 접근하는 경우 복귀
-  if (user.phone && pathname === '/verify-phone') {
+  // 단, 번호 인증만 하고 실명을 못 넣은 사람은 ?step=name 으로 다시 들어올 수 있게 둔다
+  const isNameStep = request.nextUrl.searchParams.get('step') === 'name';
+  if (user.phone && pathname === '/verify-phone' && !isNameStep) {
     const nextParam = request.nextUrl.searchParams.get('next');
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.search = '';

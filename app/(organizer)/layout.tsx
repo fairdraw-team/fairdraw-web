@@ -10,6 +10,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { OrganizerGate } from '@/components/organizer/OrganizerGate';
 
 const NAV_ITEMS = [
   {
@@ -241,7 +242,8 @@ export default function OrganizerLayout({
           </Suspense>
 
           <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-            {children}
+            {/* 주최자 키로 등록한 계정만 콘솔 화면을 볼 수 있음 */}
+            <OrganizerGate>{children}</OrganizerGate>
           </main>
         </div>
       </div>

@@ -133,13 +133,16 @@ function EnterEventContent({
       router.push(`/events/${id}/me`);
     } catch (err) {
       if (err instanceof ApiError) {
-        // 403 PHONE_NOT_VERIFIED: 휴대폰 인증 화면으로 안내[cite: 28]
-        if (err.status === 403 || err.code === 'PHONE_NOT_VERIFIED') {
-          router.push(`/verify-phone?next=${encodeURIComponent(`/events/${id}/enter`)}`);
+        // PHONE_NOT_VERIFIED: 번호 인증이나 실명이 빠진 경우 → 본인확인 화면으로 안내
+        // (주최자 본인 응모 같은 다른 403은 아래에서 사유를 그대로 보여 준다)
+        if (err.code === 'PHONE_NOT_VERIFIED') {
+          router.push(
+            `/verify-phone?step=name&next=${encodeURIComponent(`/events/${id}/enter`)}`,
+          );
           return;
         }
 
-        // 409 ALREADY_ENTERED: 이미 응모 안내 + 내 응모 보기 링크 노출[cite: 28]
+        // 409 ALREADY_ENTERED: 이미 응모 안내 + 내 응모 보기 링크 노출
         if (err.status === 409 || err.code === 'ALREADY_ENTERED') {
           setAlreadyEntered(true);
           setErrorMsg('이미 응모했습니다.');
@@ -179,7 +182,7 @@ function EnterEventContent({
           </p>
         </div>
 
-        {/* 남은 제비 카운터 배너[cite: 28] */}
+        {/* 남은 제비 카운터 배너 */}
         <div className="rounded-3xl border border-indigo-200 bg-indigo-50/80 p-6 text-center shadow-xs">
           <span className="text-xs font-bold text-indigo-600">
             1인당 최대 {maxBallots}장의 제비를 구역별로 자유롭게 나눌 수 있습니다
@@ -191,11 +194,11 @@ function EnterEventContent({
             </span>
           </div>
           <p className="mt-1.5 text-[11px] text-stone-500">
-            제비를 모두 쓰지 않고 일부만 넣어도 응모할 수 있으며, 한 구역에 여러 장을 넣을수록 해당 구역 당첨 확률이 높아집니다[cite: 19, 21].
+            제비를 모두 쓰지 않고 일부만 넣어도 응모할 수 있으며, 한 구역에 여러 장을 넣을수록 해당 구역 당첨 확률이 높아집니다.
           </p>
         </div>
 
-        {/* 구역별 제비 조절 폼[cite: 28] */}
+        {/* 구역별 제비 조절 폼 */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="divide-y divide-stone-100 rounded-3xl border border-stone-200 bg-white px-5 py-2 shadow-xs">
             {sections.length > 0 ? (
@@ -222,7 +225,7 @@ function EnterEventContent({
                       </p>
                     </div>
 
-                    {/* - / 수량 / + 조절 버튼[cite: 28] */}
+                    {/* - / 수량 / + 조절 버튼 */}
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
@@ -258,7 +261,7 @@ function EnterEventContent({
             )}
           </div>
 
-          {/* 에러 메시지 및 409 이미 응모 안내[cite: 28] */}
+          {/* 에러 메시지 및 409 이미 응모 안내 */}
           {errorMsg && (
             <div
               role="alert"
@@ -276,7 +279,7 @@ function EnterEventContent({
             </div>
           )}
 
-          {/* 제출 버튼 (합계 0장 또는 제출 중일 때 비활성화)[cite: 28] */}
+          {/* 제출 버튼 (합계 0장 또는 제출 중일 때 비활성화) */}
           <button
             type="submit"
             disabled={usedBallots === 0 || submitting || isClosed}
