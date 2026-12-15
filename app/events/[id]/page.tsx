@@ -594,7 +594,8 @@ function EventDetailContent({
                   <p className="m-[0px]">
                     * 팀은 <b className="font-[700] text-[#111]">단 하나의 구역에만</b> 제비를 모아서 응모해야 합니다.
                   </p>
-                  <p className="m-[0px]">추첨 시 팀원 전원 당첨 또는 전원 탈락으로 함께 처리됩니다.</p>
+                  <p className="m-[0px]">추첨은 팀원도 각자 자기 제비로 진행되어, 팀원 중 일부만 당첨될 수 있습니다.</p>
+                  <p className="m-[0px]">당첨된 팀원끼리는 연석으로 배정됩니다.</p>
                 </div>
               </div>
             )}

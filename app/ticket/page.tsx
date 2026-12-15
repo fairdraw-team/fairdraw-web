@@ -6,7 +6,7 @@ import * as OTPAuth from 'otpauth';
 import { QRCodeSVG } from 'qrcode.react';
 import { apiFetch } from '@/lib/api';
 import { formatKst } from '@/lib/datetime';
-import type { MyTicket } from '@/types/api';
+import type { MyDrawResult, MyTicket } from '@/types/api';
 import { Ticket, CheckCircle2, ShieldAlert, RefreshCw } from 'lucide-react';
 
 // 티켓 한 장의 QR 글자 생성 (백엔드 Totp와 동일 규격: SHA1, 6자리, 30초, fromHex)
@@ -24,6 +24,8 @@ export default function MyTicketPage() {
   const [tickets, setTickets] = useState<MyTicket[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // 공연 id → 함께 당첨되어 연석으로 앉는 팀원 이름
+  const [seatmates, setSeatmates] = useState<Record<string, string[]>>({});
 
   // 1초마다 갱신되는 현재 시각(초)
   const [nowSec, setNowSec] = useState<number | null>(null);
@@ -39,6 +41,17 @@ export default function MyTicketPage() {
         setTickets(list);
         if (list.length > 0) {
           setSelectedId(list[0].id);
+        }
+        // 연석 팀원: 공연마다 내 추첨 결과에서 가져옴 (못 가져오면 표시만 생략)
+        for (const eventId of new Set(list.map((t) => t.eventId))) {
+          apiFetch<MyDrawResult>(`/api/events/${eventId}/draw/me`)
+            .then((r) => {
+              const names = r.seatmates ?? [];
+              if (names.length > 0) {
+                setSeatmates((prev) => ({ ...prev, [eventId]: names }));
+              }
+            })
+            .catch(() => {});
         }
       })
       .catch((err) => {
@@ -160,6 +173,11 @@ export default function MyTicketPage() {
               <p className="mt-1.5 text-xs text-stone-300">
                 공연 일시: {formatKst(activeTicket.startsAt)}
               </p>
+              {seatmates[activeTicket.eventId] && (
+                <p className="mt-1.5 text-xs font-bold text-indigo-200">
+                  연석 배정: {seatmates[activeTicket.eventId].join(', ')}님과 나란히 앉습니다
+                </p>
+              )}
             </div>
 
             {/* 중앙 QR 영역 (valid일 때만 30초 동적 QR 표시) */}
