@@ -157,7 +157,7 @@ function NewTeamContent({
                   연석 팀 응모 안내
                 </strong>
                 <p className="mt-0.5">
-                  팀원 각자의 제비({event.ballotsPerUser || 3}장)가 선택한 구역에 함께 투입됩니다. 최대 {event.maxTeamSize || 2}명까지 참여할 수 있으며, 추첨 시 전원 동시 당첨 또는 동시 탈락으로 처리됩니다.
+                  팀원 각자의 제비({event.ballotsPerUser || 3}장)가 선택한 구역에 투입됩니다. 최대 {event.maxTeamSize || 2}명까지 참여할 수 있으며, 추첨은 각자 진행되어 당첨된 팀원끼리 연석으로 배정됩니다. 팀원 중 일부만 당첨될 수 있습니다.
                 </p>
               </div>
             </div>

@@ -432,7 +432,11 @@ function MyDrawResultContent({
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-3.5 text-xs">
                 <span className="flex items-center gap-1.5 font-bold text-indigo-900">
                   <Users className="h-4 w-4 text-indigo-600" />
-                  팀 전원이 같은 결과입니다
+                  {state.data.result !== 'won'
+                    ? '팀원도 각자 추첨됩니다. 팀원의 결과는 팀 화면에서 확인해 주세요'
+                    : state.data.seatmates && state.data.seatmates.length > 0
+                      ? `연석 배정: ${state.data.seatmates.join(', ')}님과 나란히 앉습니다`
+                      : '함께 당첨된 팀원이 없어 혼자 앉게 됩니다'}
                 </span>
                 <Link
                   href={`/teams/${state.data.teamId}`}

@@ -135,7 +135,7 @@ function JoinTeamContent() {
           </form>
 
           <div className="border-t border-[#E5E8EB] bg-[#F9FAFB] px-6 py-3.5 text-[11px] leading-relaxed text-[#6B7684]">
-            합류 즉시 팀장이 지정한 구역에 1인당 제비(기본 3장)가 투입되며, 추첨 시 전원 동시 당첨 또는 동시 탈락으로 처리됩니다.
+            합류 즉시 팀장이 지정한 구역에 1인당 제비(기본 3장)가 투입됩니다. 추첨은 각자 진행되며, 당첨된 팀원끼리 연석으로 배정됩니다.
           </div>
         </section>
       </main>

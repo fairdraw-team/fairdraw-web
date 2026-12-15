@@ -180,6 +180,8 @@ export interface MyDrawResult {
   waitlistRank: number | null;
   teamId: string | null;
   ballotIds: string[];
+  /** 함께 당첨되어 연석으로 앉는 같은 팀원 이름. 혼자 당첨됐거나 개인 응모면 빈 배열 */
+  seatmates?: string[];
 }
 
 export interface DrawSectionStat {
