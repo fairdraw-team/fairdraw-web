@@ -54,6 +54,10 @@ function EventDetailContent() {
   const [opening, setOpening] = useState(false);
   const [closingAndSealing, setClosingAndSealing] = useState(false);
   const [drawing, setDrawing] = useState(false);
+  const [closingEntryNow, setClosingEntryNow] = useState(false);
+  const [closingPaymentNow, setClosingPaymentNow] = useState(false);
+  // 결제 지금 마감 뒤 결제 현황 탭을 새 숫자로 다시 그리기 위한 번호
+  const [paymentTabKey, setPaymentTabKey] = useState(0);
 
   const [stats, setStats] = useState<EventStats | null>(null);
   const [entries, setEntries] = useState<EventEntry[]>([]);
@@ -198,6 +202,72 @@ function EventDetailContent() {
     }
   }
 
+  // 응모 지금 마감: 예정된 마감 시각을 기다리지 않고 바로 마감·봉인
+  async function closeEntryNow() {
+    if (!ev) return;
+    if (
+      !confirm(
+        `예정된 마감 시각(${formatKst(ev.entryClosesAt)})을 기다리지 않고 지금 응모를 마감하고 명단을 봉인합니다.\n마감 시각이 지금으로 바뀌며 되돌릴 수 없습니다. 진행하시겠습니까?`,
+      )
+    ) {
+      return;
+    }
+
+    setClosingEntryNow(true);
+    setError(null);
+    try {
+      const sealResult = await apiFetch<SealInfo>(
+        `/api/events/${id}/close/now`,
+        { method: 'POST' },
+      );
+      setSeal(sealResult);
+      setEv((prev) => (prev ? { ...prev, status: 'closed' } : null));
+      loadEvent(); // 바뀐 마감 시각을 다시 읽음
+      await loadStats();
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : '응모 지금 마감에 실패하였습니다.',
+      );
+    } finally {
+      setClosingEntryNow(false);
+    }
+  }
+
+  // 결제 지금 마감: 결제 마감을 지금으로 당기고 미결제 예매를 바로 만료·승계 처리
+  async function closePaymentNow() {
+    if (!ev) return;
+    if (
+      !confirm(
+        `결제 마감 시각(${formatKst(ev.paymentDueAt)})을 기다리지 않고 지금 결제를 마감합니다.\n아직 결제하지 않은 예매는 모두 만료되고, 대기자가 있으면 자리가 넘어갑니다. 되돌릴 수 없습니다. 진행하시겠습니까?`,
+      )
+    ) {
+      return;
+    }
+
+    setClosingPaymentNow(true);
+    setError(null);
+    try {
+      const pStats = await apiFetch<PaymentStats>(
+        `/api/events/${id}/payment/close`,
+        { method: 'POST' },
+      );
+      setInitialPaymentStats(pStats);
+      setEv((prev) =>
+        prev
+          ? { ...prev, status: pStats.status, paymentDueAt: pStats.paymentDueAt }
+          : null,
+      );
+      setPaymentTabKey((k) => k + 1);
+      setActiveTab('payment');
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : '결제 지금 마감에 실패하였습니다.',
+      );
+    } finally {
+      setClosingPaymentNow(false);
+    }
+  }
+
   async function handleRunDraw() {
     if (!ev || drawing) return;
     const ballotCount = seal?.ballotCount ?? stats?.totalBallots ?? 0;
@@ -272,6 +342,24 @@ function EventDetailContent() {
   const showDrawTab = isAtLeast(ev.status, 'drawn');
   const showPaymentTab = isAtLeast(ev.status, 'paying');
   const currentStepIdx = WORKFLOW_STEPS.findIndex((s) => s.status === ev.status);
+
+  // 지금 마감 버튼: 응모는 응모 중일 때만, 결제는 결제 중일 때만 동작
+  const canCloseEntryNow = ev.status === 'open';
+  const entryNowHint =
+    ev.status === 'draft'
+      ? '응모를 개시한 뒤에 사용할 수 있습니다.'
+      : ev.status === 'open'
+        ? '응모를 바로 마감하고 명단을 봉인합니다.'
+        : '응모가 이미 마감되었습니다.';
+  const canClosePaymentNow = ev.status === 'paying';
+  const paymentNowHint =
+    ev.status === 'draft' || ev.status === 'open'
+      ? '응모가 마감되지 않아 사용할 수 없습니다.'
+      : ev.status === 'closed' || ev.status === 'drawn'
+        ? '당첨자 결제를 개시한 뒤에 사용할 수 있습니다.'
+        : ev.status === 'paying'
+          ? '미결제 예매를 바로 만료시키고 대기자에게 넘깁니다.'
+          : '결제 기간이 이미 끝났습니다.';
 
   return (
     <div className="space-y-5">
@@ -441,6 +529,46 @@ function EventDetailContent() {
           {error}
         </div>
       )}
+
+      {/* 지금 마감: 예정된 시각을 기다리지 않고 단계를 넘김 */}
+      <section className="rounded-lg border border-[#E5E8EB] bg-white p-5">
+        <h3 className="text-sm font-semibold text-[#191F28]">지금 마감</h3>
+        <p className="mt-1 text-xs leading-relaxed text-[#6B7684]">
+          예정된 마감 시각을 기다리지 않고 바로 마감합니다. 마감 시각이 지금으로 바뀌며 되돌릴 수 없습니다.
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col items-start gap-1.5">
+            <button
+              type="button"
+              disabled={!canCloseEntryNow || closingEntryNow}
+              onClick={closeEntryNow}
+              className={`rounded-md px-4 py-2 text-xs font-medium text-white transition-colors ${
+                canCloseEntryNow
+                  ? 'cursor-pointer bg-[#1B64DA] hover:bg-[#1554BD]'
+                  : 'cursor-not-allowed bg-[#B0B8C1]'
+              }`}
+            >
+              {closingEntryNow ? '마감 처리 중…' : '응모 지금 마감'}
+            </button>
+            <span className="text-[11px] text-[#6B7684]">{entryNowHint}</span>
+          </div>
+          <div className="flex flex-col items-start gap-1.5">
+            <button
+              type="button"
+              disabled={!canClosePaymentNow || closingPaymentNow}
+              onClick={closePaymentNow}
+              className={`rounded-md px-4 py-2 text-xs font-medium text-white transition-colors ${
+                canClosePaymentNow
+                  ? 'cursor-pointer bg-[#1B64DA] hover:bg-[#1554BD]'
+                  : 'cursor-not-allowed bg-[#B0B8C1]'
+              }`}
+            >
+              {closingPaymentNow ? '마감 처리 중…' : '결제 지금 마감'}
+            </button>
+            <span className="text-[11px] text-[#6B7684]">{paymentNowHint}</span>
+          </div>
+        </div>
+      </section>
 
       {/* 탭 바 */}
       <div
@@ -878,6 +1006,7 @@ function EventDetailContent() {
       {/* 탭 4: 결제 현황 */}
       {activeTab === 'payment' && showPaymentTab && (
         <PaymentTab
+          key={paymentTabKey}
           eventId={ev.id}
           eventStatus={ev.status}
           paymentDueAt={ev.paymentDueAt}
